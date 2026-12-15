@@ -105,9 +105,11 @@ function send(res: ServerResponse, body: string) {
 export async function startKigoTools(desktop: Desktop, getCoreBase: () => string, env = process.env) {
   if (!desktop.kigo) throw new ToolFailure('unavailable');
   const account = desktop.kigo;
+  const policy = parsePolicy(account.tools);
+  if (!policy.api.length && !policy.mcp.some(({ tools }) => tools.length > 0)) return null;
+
   const token = randomBytes(32).toString('hex');
   const stopping = new AbortController();
-  const policy = parsePolicy(account.tools);
   // Core can reuse helper tokens across sign-ins. Once verified, never rebind a token to another grant.
   const owners = new Map<string, KigoGrant['id']>();
 

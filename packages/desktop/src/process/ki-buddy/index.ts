@@ -267,7 +267,8 @@ export async function startKigoToolsProductLifecycle(
   if (!authService.kigo || !isMainProductLifecycleEnabled(productExperience, 'kigoTools')) return;
   try {
     const { startKigoTools } = await import('@process/services/ki-buddy/kigo/tools');
-    onWillQuit(await startKigoTools(authService, getCoreBase));
+    const stop = await startKigoTools(authService, getCoreBase);
+    if (stop) onWillQuit(stop);
   } catch {
     console.warn('[Ki-Buddy] Optional tool bridge unavailable');
   }
