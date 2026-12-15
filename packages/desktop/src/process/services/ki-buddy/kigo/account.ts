@@ -5,6 +5,8 @@ import { credentialScope, type KigoCredential, type KigoStore } from './store';
 import type { KigoDeployment } from './deployment';
 
 export type KigoGrant = {
+  origin: string;
+  isCurrent: () => boolean;
   signal: AbortSignal;
   request: (path: string, init: RequestInit) => Promise<Response>;
   redact: (text: string) => string;
@@ -165,8 +167,13 @@ export class KigoAccountService {
     if (association.status !== 'linked' || !record) return 'unavailable';
     const signal = association.controller.signal;
     return {
+      origin: deployment.origin,
+      isCurrent: () => !signal.aborted && this.policyCurrent(deployment),
       signal,
-      redact: (value) => value.replaceAll(record.token, '[redacted]'),
+      redact: (value) =>
+        value
+          .replaceAll(JSON.stringify(record.token).slice(1, -1), '[redacted]')
+          .replaceAll(record.token, '[redacted]'),
       request: async (path, init) => {
         if (signal.aborted || !this.policyCurrent(deployment)) throw new Error('KiGO grant ended');
         const response = await requestTool(deployment, record, path, init, signal);

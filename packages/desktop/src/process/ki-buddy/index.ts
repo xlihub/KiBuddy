@@ -256,6 +256,22 @@ export async function runProductBackendMigrations(
   }
 }
 
+/** Only an authenticated Ki-Buddy desktop can offer the optional local client bridge. */
+export async function startKigoToolsProductLifecycle(
+  productExperience: ProductExperience,
+  authService: AgentsAuthService,
+  getCoreBase: () => string,
+  onWillQuit: (listener: () => void) => void
+): Promise<void> {
+  if (!authService.kigo || !isProductFeatureEnabled(productExperience, 'tools')) return;
+  try {
+    const { startKigoTools } = await import('@process/services/ki-buddy/kigo/tools');
+    onWillQuit(await startKigoTools(authService, getCoreBase));
+  } catch {
+    console.warn('[Ki-Buddy] Optional tool bridge unavailable');
+  }
+}
+
 /** Starts the product-owned Agents MCP bridge only when its capability is enabled. */
 export async function startAgentsMcpProductLifecycle(
   productExperience: ProductExperience,
