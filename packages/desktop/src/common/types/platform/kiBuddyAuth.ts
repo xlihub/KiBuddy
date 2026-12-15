@@ -33,7 +33,26 @@ export type KiBuddyLoginResult =
       shouldClearCache?: true;
     };
 
+export type KigoAction =
+  | { action: 'status' }
+  | { action: 'retry' | 'unlink'; revision: string }
+  | { action: 'send'; revision: string; email: string }
+  | { action: 'verify'; revision: string; email: string; code: string };
+
+export type KigoAccountState = {
+  status: 'unconfigured' | 'unlinked' | 'linked' | 'expired' | 'paused' | 'storage';
+  revision: string;
+  origin?: string;
+  email?: string;
+  message?: 'sent' | 'reused' | 'invalidCode' | 'rejected' | 'unavailable';
+};
+
+export type KigoWarning = 'logout' | 'storage';
+
 export type KiBuddyAuthApi = {
+  kigo?: (request: KigoAction) => Promise<KigoAccountState>;
+  onKigoWarning?: (listener: (warning: KigoWarning) => void) => () => void;
+  onKigoChange?: (listener: () => void) => () => void;
   getSession: () => Promise<KiBuddyAuthSession>;
   login: (request: KiBuddyLoginRequest) => Promise<KiBuddyLoginResult>;
   logout: () => Promise<KiBuddyAuthSession>;

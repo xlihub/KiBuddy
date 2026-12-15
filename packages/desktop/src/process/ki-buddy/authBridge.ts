@@ -4,6 +4,7 @@ import type { KiBuddyLoginRequest, KiBuddyLoginResult } from '@/common/types/pla
 import { AgentsAuthService } from './AgentsAuthService';
 import { createAgentsNetworkFetch } from './agents/networkClient';
 import { KeytarCredentialStore } from './CredentialStore';
+import { registerKigoAccount } from '@process/services/ki-buddy/kigo';
 import type { KiBuddyMainCoreTransport } from './KiBuddyMainCoreTransport';
 
 type RegisterKiBuddyAuthOptions = {
@@ -147,6 +148,7 @@ async function clearCoreSession(coreBaseUrl: string, coreTransport: KiBuddyMainC
 /** Registers the dedicated Ki-Buddy authentication IPC handlers in the main process. */
 export function registerKiBuddyAuthBridge(options: RegisterKiBuddyAuthOptions): AgentsAuthService {
   const service = new AgentsAuthService({
+    kigo: registerKigoAccount(options.credentialStorageNamespace),
     agentsFetch: createAgentsNetworkFetch(),
     bootstrapSecret: options.bootstrapSecret,
     clearCoreSession: () => clearCoreSession(options.getCoreBaseUrl(), options.coreTransport),

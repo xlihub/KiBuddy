@@ -32,6 +32,26 @@
     "form": {
       "required": "此项为必填项"
     },
+    "kigo": {
+      "title": "KiGO 账号",
+      "unconfigured": "未找到获准的 KiGO 配置。请联系管理员安装配置后重启应用。",
+      "unlinked": "按需关联。使用授权工具前，请验证企业邮箱。",
+      "linked": "已关联。退出 Agents 账号时会同时解除关联。",
+      "expired": "KiGO 登录已失效，请重新验证企业邮箱。",
+      "paused": "暂时无法校验 KiGO 登录状态，已暂停工具访问。请稍后重试。",
+      "storage": "无法访问系统钥匙串，请检查权限后重试。",
+      "sent": "验证码已发送，请查收邮件。",
+      "reused": "上次发送的验证码仍有效，请查看上一封邮件。",
+      "invalidCode": "验证码错误或已过期。",
+      "rejected": "请求被拒绝，请检查企业邮箱地址或稍后重试。",
+      "unavailable": "KiGO 暂时不可用，请稍后重试。",
+      "logout": "本机已停用 KiGO 授权，远端登录可能仍然有效。请检查 KiGO 登录记录。",
+      "email": "企业邮箱",
+      "send": "发送验证码",
+      "code": "6 位验证码",
+      "verify": "验证并关联",
+      "unlink": "解除关联"
+    },
     "account": {
       "title": "账户",
       "userId": "用户 ID",

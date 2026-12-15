@@ -32,6 +32,26 @@
     "form": {
       "required": "Este campo es obligatorio"
     },
+    "kigo": {
+      "title": "Cuenta de KiGO",
+      "unconfigured": "No hay configuración aprobada de KiGO. Solicita su instalación al administrador y reinicia la aplicación.",
+      "unlinked": "Opcional. Verifica tu correo corporativo para usar las herramientas autorizadas.",
+      "linked": "Cuenta vinculada. Al cerrar sesión en Agents, también se desvincula esta cuenta.",
+      "expired": "La sesión de KiGO ha caducado. Vuelve a verificar tu correo corporativo.",
+      "paused": "No se pudo comprobar la sesión de KiGO. El acceso a las herramientas está en pausa. Inténtalo más tarde.",
+      "storage": "No se pudo acceder al llavero. Comprueba los permisos e inténtalo de nuevo.",
+      "sent": "Se ha enviado el código. Revisa tu correo.",
+      "reused": "El código anterior sigue siendo válido. Revisa el último correo.",
+      "invalidCode": "El código es incorrecto o ha caducado.",
+      "rejected": "Solicitud rechazada. Comprueba tu dirección de correo corporativo o inténtalo más tarde.",
+      "unavailable": "KiGO no está disponible. Inténtalo más tarde.",
+      "logout": "El acceso local a KiGO se ha detenido, pero puede que la sesión remota siga activa. Revisa tus sesiones de KiGO.",
+      "email": "Correo corporativo",
+      "send": "Enviar código",
+      "code": "Código de 6 dígitos",
+      "verify": "Verificar y vincular",
+      "unlink": "Desvincular"
+    },
     "account": {
       "title": "Cuenta",
       "userId": "ID de usuario",

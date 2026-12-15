@@ -32,6 +32,26 @@
     "form": {
       "required": "Ce champ est obligatoire"
     },
+    "kigo": {
+      "title": "Compte KiGO",
+      "unconfigured": "Aucune configuration KiGO approuvée. Demandez à votre administrateur de l’installer, puis redémarrez l’application.",
+      "unlinked": "Facultatif. Vérifiez votre adresse professionnelle pour utiliser les outils autorisés.",
+      "linked": "Compte associé. La déconnexion d’Agents dissocie aussi ce compte.",
+      "expired": "Votre session KiGO a expiré. Vérifiez à nouveau votre adresse professionnelle.",
+      "paused": "Impossible de vérifier la session KiGO. L’accès aux outils est suspendu. Réessayez plus tard.",
+      "storage": "Impossible d’accéder au trousseau. Vérifiez les autorisations et réessayez.",
+      "sent": "Code envoyé. Consultez votre messagerie.",
+      "reused": "Le code précédent reste valide. Consultez le dernier e-mail.",
+      "invalidCode": "Code incorrect ou expiré.",
+      "rejected": "Demande refusée. Vérifiez votre adresse professionnelle ou réessayez plus tard.",
+      "unavailable": "KiGO est indisponible. Réessayez plus tard.",
+      "logout": "L’accès local à KiGO a cessé, mais la session distante peut rester active. Vérifiez vos sessions KiGO.",
+      "email": "E-mail professionnel",
+      "send": "Envoyer le code",
+      "code": "Code à 6 chiffres",
+      "verify": "Vérifier et associer",
+      "unlink": "Dissocier"
+    },
     "account": {
       "title": "Compte",
       "userId": "ID utilisateur",
