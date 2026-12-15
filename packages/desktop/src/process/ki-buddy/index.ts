@@ -83,6 +83,7 @@ export const MAIN_PRODUCT_LIFECYCLE_REGISTRY = {
   agentsMcp: { featureId: 'tools' },
   channelsMigration: { featureId: 'channels' },
   desktopPet: { featureId: 'desktopPet' },
+  kigoTools: { featureId: 'tools' },
   scheduledTasks: { featureId: 'scheduledTasks' },
   webUi: { featureId: 'webUi' },
 } as const satisfies Readonly<Record<string, MainProductLifecycleDefinition>>;
@@ -263,7 +264,7 @@ export async function startKigoToolsProductLifecycle(
   getCoreBase: () => string,
   onWillQuit: (listener: () => void) => void
 ): Promise<void> {
-  if (!authService.kigo || !isProductFeatureEnabled(productExperience, 'tools')) return;
+  if (!authService.kigo || !isMainProductLifecycleEnabled(productExperience, 'kigoTools')) return;
   try {
     const { startKigoTools } = await import('@process/services/ki-buddy/kigo/tools');
     onWillQuit(await startKigoTools(authService, getCoreBase));

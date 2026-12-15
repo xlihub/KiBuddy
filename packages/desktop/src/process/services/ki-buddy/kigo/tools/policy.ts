@@ -95,12 +95,15 @@ export function approveArgs(allowed: string[], values: z.infer<typeof args>) {
 /** Remove credential-shaped fields at every depth and optionally project top-level response fields. */
 export function project(value: unknown, fields?: string[]): unknown {
   if (Array.isArray(value)) return value.map((entry) => project(entry, fields));
-  if (!value || typeof value !== 'object') return value;
-  return Object.fromEntries(
-    Object.entries(value)
-      .filter(([key]) => !secret.test(normalize(key)) && (!fields || fields.includes(key)))
-      .map(([key, entry]) => [key, project(entry)])
+  if (!value || typeof value !== 'object') {
+    if (fields) throw new ToolFailure('unavailable');
+    return value;
+  }
+  const entries = Object.entries(value).filter(
+    ([key]) => !secret.test(normalize(key)) && (!fields || fields.includes(key))
   );
+  if (fields && !entries.length) throw new ToolFailure('unavailable');
+  return Object.fromEntries(entries.map(([key, entry]) => [key, project(entry)]));
 }
 
 /** An empty collection is a successful query and must not be confused with an access error. */

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { normalizeAgentsBaseUrl } from '@/common/platform/ki-buddy';
 import { resolveAgentsRequestUrl } from './agents/networkClient';
-import type { KigoAccountService } from '@process/services/ki-buddy/kigo/account';
+import type { KigoAccountService } from '@process/services/ki-buddy/kigo';
 import type {
   KiBuddyAuthSession,
   KiBuddyAuthUser,

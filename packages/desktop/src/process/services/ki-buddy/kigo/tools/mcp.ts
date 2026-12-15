@@ -2,7 +2,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { AjvJsonSchemaValidator } from '@modelcontextprotocol/sdk/validation/ajv';
 import { CallToolResultSchema, type Tool } from '@modelcontextprotocol/sdk/types.js';
-import type { KigoGrant } from '../account';
+import type { KigoGrant } from '../KigoAccountService';
 import { approveArgs, empty, project, ToolFailure, type ApprovedTool, type McpRoute, type ToolRequest } from './policy';
 
 function description(rule: ApprovedTool, remote?: Tool) {
@@ -103,8 +103,11 @@ export async function remoteMcp(
     );
     if (result.isError) {
       const code = result.structuredContent?.code;
-      if (code === 401 || code === 403 || code === 'access_denied' || code === 'forbidden')
+      if (code === 401 || code === 403 || code === '401' || code === '403') {
+        await grant.revalidate();
         throw new ToolFailure('denied');
+      }
+      if (code === 'access_denied' || code === 'forbidden') throw new ToolFailure('denied');
       throw new ToolFailure('tool_error');
     }
     const fields = approved?.fields;

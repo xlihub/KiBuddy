@@ -1,5 +1,5 @@
 import { allowedToolRequest, type KigoDeployment } from './deployment';
-import type { KigoCredential } from './store';
+import type { KigoCredential } from './KigoStore';
 
 type Envelope = Record<string, unknown>;
 const TOOL_HEADERS = new Set(['accept', 'content-type', 'mcp-session-id', 'mcp-protocol-version']);

@@ -1,12 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import type { KigoAccountState, KigoAction, KigoWarning } from '@/common/types/platform/kiBuddyAuth';
 import { logout, requestTool, sendCode, validate, verify } from './client';
-import { credentialScope, type KigoCredential, type KigoStore } from './store';
+import { credentialScope, type KigoCredential, type KigoStore } from './KigoStore';
 import type { KigoDeployment } from './deployment';
 
 export type KigoGrant = {
+  id: symbol;
   origin: string;
   isCurrent: () => boolean;
+  revalidate: () => Promise<void>;
   signal: AbortSignal;
   request: (path: string, init: RequestInit) => Promise<Response>;
   redact: (text: string) => string;
@@ -18,6 +20,7 @@ type Storage = Pick<KigoStore, 'load' | 'save' | 'clear'>;
 type Association = {
   scope: string;
   revision: string;
+  grantId: symbol;
   controller: AbortController;
   status: KigoAccountState['status'];
   credential?: KigoCredential;
@@ -57,9 +60,19 @@ export class KigoAccountService {
 
   private replace(scope: string | null, status: Association['status'] = 'unlinked') {
     const previous = this.current;
-    this.current = scope ? { scope, status, revision: randomUUID(), controller: new AbortController() } : null;
+    this.current = scope
+      ? { scope, status, revision: randomUUID(), grantId: Symbol(), controller: new AbortController() }
+      : null;
     previous?.controller.abort();
     return this.current;
+  }
+
+  // Cancel in-flight requests but retain ownership of conversations using this credential.
+  private pause(association: Association) {
+    const next = this.replace(association.scope, 'paused')!;
+    next.grantId = association.grantId;
+    next.credential = association.credential;
+    return next;
   }
 
   /** Bind immediately, then validate saved credentials without blocking Agents sign-in. */
@@ -84,9 +97,13 @@ export class KigoAccountService {
         saved.logout !== deployment.auth.logout
       ) {
         association.status = deployment ? 'unlinked' : 'unconfigured';
+        association.credential = undefined;
         if (saved) await this.discard(saved);
         return;
       }
+      const prior = association.credential;
+      if (prior && (saved.token !== prior.token || saved.userId !== prior.userId || saved.email !== prior.email))
+        association.grantId = Symbol();
       association.credential = saved;
       await this.revalidate(association, deployment, saved);
     } catch {
@@ -143,8 +160,7 @@ export class KigoAccountService {
         this.replace(association.scope, 'expired');
         await this.storage(() => this.store.clear()).catch(() => this.warn('storage'));
       } else if (result === 'paused') {
-        const next = this.replace(association.scope, 'paused')!;
-        next.credential = record;
+        this.pause(association);
       } else {
         if (association.status === 'linked') return;
         association.status = 'linked';
@@ -157,7 +173,7 @@ export class KigoAccountService {
     return association.check;
   }
 
-  /** Synchronous snapshot. The same signal identifies a grant until it becomes invalid. */
+  /** Capture one request lifetime independently of the credential's grant identity. */
   currentGrant(): Access {
     const association = this.current;
     const deployment = this.deployment;
@@ -166,31 +182,28 @@ export class KigoAccountService {
     const record = association.credential;
     if (association.status !== 'linked' || !record) return 'unavailable';
     const signal = association.controller.signal;
+    const isCurrent = () => !signal.aborted && this.policyCurrent(deployment);
+    const revalidate = async () => {
+      if (isCurrent()) await this.revalidate(association, deployment, record);
+    };
     return {
+      id: association.grantId,
       origin: deployment.origin,
-      isCurrent: () => !signal.aborted && this.policyCurrent(deployment),
+      isCurrent,
+      revalidate,
       signal,
       redact: (value) =>
         value
           .replaceAll(JSON.stringify(record.token).slice(1, -1), '[redacted]')
           .replaceAll(record.token, '[redacted]'),
       request: async (path, init) => {
-        if (signal.aborted || !this.policyCurrent(deployment)) throw new Error('KiGO grant ended');
+        if (!isCurrent()) throw new Error('KiGO grant ended');
         const response = await requestTool(deployment, record, path, init, signal);
-        if (!signal.aborted && this.policyCurrent(deployment) && (response.status === 401 || response.status === 403)) {
-          await this.revalidate(association, deployment, record);
-        }
-        if (signal.aborted) throw new Error('KiGO grant ended');
+        if (response.status === 401 || response.status === 403) await revalidate();
+        if (!isCurrent()) throw new Error('KiGO grant ended');
         return response;
       },
     };
-  }
-
-  /** Wait for initial validation without following a later account switch. */
-  async authorize(): Promise<Access> {
-    const generation = this.generation;
-    await this.ready;
-    return generation === this.generation ? this.currentGrant() : 'unavailable';
   }
 
   private state(message?: KigoAccountState['message']): KigoAccountState {
@@ -228,8 +241,7 @@ export class KigoAccountService {
     if (association.busy) return this.state('unavailable');
     if (request.action === 'retry') {
       if (association.status === 'paused' || association.status === 'storage') {
-        const next = this.replace(association.scope, 'paused')!;
-        this.ready = this.restore(next);
+        this.ready = this.restore(this.pause(association));
       }
       await this.ready;
       return this.state();

@@ -1,6 +1,6 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import type { KigoGrant } from '../account';
+import type { KigoGrant } from '../KigoAccountService';
 import { conversation, isProbe, type Desktop } from './session';
 import {
   approveArgs,
@@ -72,7 +72,7 @@ async function invoke(
   for (const [key, value] of Object.entries(operation.args)) query.set(key, String(value));
   const path = query.size ? api.path + '?' + query : api.path;
   const response = await grant.request(path, { method: 'GET' });
-  const data = project(response.status === 204 ? null : await response.json(), api.fields);
+  const data = response.status === 204 ? null : project(await response.json(), api.fields);
   return { empty: empty(data), data };
 }
 
@@ -109,7 +109,7 @@ export async function startKigoTools(desktop: Desktop, getCoreBase: () => string
   const stopping = new AbortController();
   const policy = parsePolicy(account.tools);
   // Core can reuse helper tokens across sign-ins. Once verified, never rebind a token to another grant.
-  const owners = new Map<string, AbortSignal>();
+  const owners = new Map<string, KigoGrant['id']>();
 
   async function handle(req: IncomingMessage, res: ServerResponse) {
     authenticate(req, token);
@@ -161,8 +161,8 @@ export async function startKigoTools(desktop: Desktop, getCoreBase: () => string
       const turn = await session.verify(signal, discovery);
       current();
       const previous = owners.get(session.digest);
-      if (previous && previous !== grant.signal) throw new ToolFailure('invalid_session');
-      owners.set(session.digest, grant.signal);
+      if (previous && previous !== grant.id) throw new ToolFailure('invalid_session');
+      owners.set(session.digest, grant.id);
       const verifyTurn = async () => {
         current();
         const checked = await session.verify(signal, discovery);
