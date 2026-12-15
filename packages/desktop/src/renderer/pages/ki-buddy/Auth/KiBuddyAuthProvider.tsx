@@ -1,4 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { Message } from '@arco-design/web-react';
+import { useTranslation } from 'react-i18next';
+import { getKiBuddyRendererRuntime } from '@renderer/services/runtime/kiBuddyRuntime';
 import { AuthProvider, useAuth } from '@/renderer/hooks/context/AuthContext';
 import type { KiBuddyAgentsProfile } from '@/common/types/platform/kiBuddyAuth';
 import {
@@ -55,6 +58,7 @@ const KiBuddyAuthContextBridge: React.FC<
   }>
 > = ({ adapter, children, profile, reload }) => {
   const { login: authenticate, refresh, user } = useAuth();
+  const { t } = useTranslation();
   const accountSwitchBarrier = useMemo(() => createKiBuddyAccountSwitchBarrier(reload), [reload]);
   const login = useCallback(
     (params: KiBuddyLoginParams) => adapter.login(params, authenticate),
@@ -71,6 +75,18 @@ const KiBuddyAuthContextBridge: React.FC<
     accountSwitchBarrier.recordCommittedUser(user?.id ?? null);
   }, [accountSwitchBarrier, accountSwitchBlocked, user?.id]);
   useEffect(() => adapter.subscribeToSessionInvalidation(() => void refresh()), [adapter, refresh]);
+  useEffect(
+    () =>
+      getKiBuddyRendererRuntime()?.authApi.onKigoWarning?.((warning) => {
+        Message.warning({
+          content: t(`login.kiBuddy.kigo.${warning}`),
+          duration: 0,
+          closable: true,
+          id: 'kigo-' + warning,
+        });
+      }),
+    [t]
+  );
 
   if (accountSwitchBlocked) return null;
   return <KiBuddyAuthContext.Provider value={value}>{children}</KiBuddyAuthContext.Provider>;

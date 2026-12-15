@@ -1,6 +1,15 @@
-import { app, BrowserWindow, ipcMain, session } from 'electron';
+import { app, BrowserWindow, ipcMain, session, type IpcMainInvokeEvent } from 'electron';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { KI_BUDDY_AUTH_CHANNELS } from '@/common/platform/kiBuddyAuth';
-import type { KiBuddyLoginRequest, KiBuddyLoginResult } from '@/common/types/platform/kiBuddyAuth';
+import type {
+  KiBuddyLoginRequest,
+  KiBuddyLoginResult,
+  KigoAccountState,
+  KigoAction,
+  KigoWarning,
+} from '@/common/types/platform/kiBuddyAuth';
+import { createKigoAccount } from '@process/services/ki-buddy/kigo';
 import { AgentsAuthService } from './AgentsAuthService';
 import { createAgentsNetworkFetch } from './agents/networkClient';
 import { KeytarCredentialStore } from './CredentialStore';
@@ -144,9 +153,56 @@ async function clearCoreSession(coreBaseUrl: string, coreTransport: KiBuddyMainC
   ]);
 }
 
+function trustedRenderer(event: IpcMainInvokeEvent): boolean {
+  const frame = event.senderFrame;
+  if (!frame || frame !== event.sender.mainFrame || !URL.canParse(frame.url)) return false;
+  const url = new URL(frame.url);
+  url.hash = '';
+  url.search = '';
+  const dev = !app.isPackaged && process.env['ELECTRON_RENDERER_URL'];
+  if (dev && URL.canParse(dev) && new URL(dev).origin === url.origin && /^https?:$/.test(url.protocol)) return true;
+  return url.href === pathToFileURL(join(app.getAppPath(), 'out/renderer/index.html')).href;
+}
+
+function parseKigoAction(value: unknown): KigoAction | null {
+  if (!value || typeof value !== 'object') return null;
+  const { action, revision, email, code } = value as Record<string, unknown>;
+  if (action === 'status') return { action };
+  if (typeof revision !== 'string') return null;
+  if (action === 'unlink' || action === 'retry') return { action, revision };
+  if (typeof email !== 'string' || email.length > 255 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return null;
+  if (action === 'send') return { action, revision, email: email.toLowerCase() };
+  if (action === 'verify' && typeof code === 'string' && /^\d{6}$/.test(code)) {
+    return { action, revision, email: email.toLowerCase(), code };
+  }
+  return null;
+}
+
+function notifyKigo(channel: string, warning?: KigoWarning) {
+  for (const window of BrowserWindow.getAllWindows()) {
+    if (!window.isDestroyed() && !window.webContents.isDestroyed()) window.webContents.send(channel, warning);
+  }
+}
+
+function registerKigoAccount(namespace?: string) {
+  const service = createKigoAccount({
+    userData: app.getPath('userData'),
+    namespace,
+    warn: (warning) => notifyKigo(KI_BUDDY_AUTH_CHANNELS.kigoWarning, warning),
+    changed: () => notifyKigo(KI_BUDDY_AUTH_CHANNELS.kigoChange),
+  });
+  ipcMain.handle(KI_BUDDY_AUTH_CHANNELS.kigo, async (event, value: unknown): Promise<KigoAccountState> => {
+    const request = parseKigoAction(value);
+    if (!request || !trustedRenderer(event)) throw new Error('Invalid KiGO action');
+    return service.run(request);
+  });
+  return service;
+}
+
 /** Registers the dedicated Ki-Buddy authentication IPC handlers in the main process. */
 export function registerKiBuddyAuthBridge(options: RegisterKiBuddyAuthOptions): AgentsAuthService {
   const service = new AgentsAuthService({
+    kigo: registerKigoAccount(options.credentialStorageNamespace),
     agentsFetch: createAgentsNetworkFetch(),
     bootstrapSecret: options.bootstrapSecret,
     clearCoreSession: () => clearCoreSession(options.getCoreBaseUrl(), options.coreTransport),

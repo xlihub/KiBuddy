@@ -95,6 +95,7 @@ import {
   shouldEnsureDefaultCoreUser,
   shouldStartProductBusinessLifecycle,
   startAgentsMcpProductLifecycle,
+  startKigoToolsProductLifecycle,
   startMainProductLifecyclePhase,
 } from '@process/ki-buddy';
 import { createBackendMigrationScheduler } from '@process/startup/backendMigrationScheduler';
@@ -858,6 +859,12 @@ const handleAppReady = async (): Promise<void> => {
   }
 
   if (kiBuddyAuthService && productExperience) {
+    await startKigoToolsProductLifecycle(
+      productExperience,
+      kiBuddyAuthService,
+      () => (backendManager.status === 'running' ? `http://127.0.0.1:${backendManager.port}` : ''),
+      (listener) => app.once('will-quit', listener)
+    );
     try {
       const started = await startAgentsMcpProductLifecycle(
         productExperience,

@@ -6,6 +6,7 @@ import { useAuth } from '@/renderer/hooks/context/AuthContext';
 import SettingsPageWrapper from '@/renderer/pages/settings/components/SettingsPageWrapper';
 import { replayKiBuddyOpeningGuide } from '../Onboarding';
 import AccountCard from './AccountCard';
+import KigoAccount from './KigoAccount';
 import LogoutModal from './LogoutModal';
 import { useKiBuddyAuth } from '../Auth';
 
@@ -28,6 +29,7 @@ const KiBuddyAccountSettings: React.FC = () => {
       <div className='space-y-20px'>
         <h2 className='m-0 text-20px font-600 text-t-primary'>{t('login.kiBuddy.account.title')}</h2>
         <AccountCard profile={profile} onRequestLogout={() => setLogoutVisible(true)} />
+        <KigoAccount key={user.id} />
         <Divider className='!my-24px' />
         <section className='flex flex-col justify-between gap-16px px-4px sm:flex-row sm:items-center'>
           <div className='min-w-0'>

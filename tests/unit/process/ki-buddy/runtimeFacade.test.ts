@@ -76,6 +76,7 @@ describe('Ki-Buddy main-process runtime facade', () => {
       agentsMcp: { featureId: 'tools' },
       channelsMigration: { featureId: 'channels' },
       desktopPet: { featureId: 'desktopPet' },
+      kigoTools: { featureId: 'tools' },
       scheduledTasks: { featureId: 'scheduledTasks' },
       webUi: { featureId: 'webUi' },
     });

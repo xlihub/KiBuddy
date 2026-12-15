@@ -32,6 +32,26 @@
     "form": {
       "required": "This field is required"
     },
+    "kigo": {
+      "title": "KiGO account",
+      "unconfigured": "No approved KiGO settings were found. Ask your administrator to install the configuration and restart the app.",
+      "unlinked": "Optional. Verify your work email to use authorized KiGO tools.",
+      "linked": "Linked. Signing out of Agents also unlinks this account.",
+      "expired": "KiGO sign-in expired. Verify your work email again.",
+      "paused": "KiGO could not check your sign-in. Tool access is paused. Try again later.",
+      "storage": "KiGO could not access Keychain. Check its permissions before trying again.",
+      "sent": "Check your email for the code.",
+      "reused": "The previous code is still valid. Check your last email.",
+      "invalidCode": "The code is incorrect or has expired.",
+      "rejected": "The request was declined. Check your work email address or try again later.",
+      "unavailable": "KiGO is temporarily unavailable. Try again later.",
+      "logout": "KiGO access has stopped here, but the remote session may still be active. Check your KiGO sessions.",
+      "email": "Work email",
+      "send": "Send code",
+      "code": "6-digit code",
+      "verify": "Verify and link",
+      "unlink": "Unlink"
+    },
     "account": {
       "title": "Account",
       "userId": "User ID",

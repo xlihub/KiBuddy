@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { normalizeAgentsBaseUrl } from '@/common/platform/ki-buddy';
 import { resolveAgentsRequestUrl } from './agents/networkClient';
+import type { KigoAccountService } from '@process/services/ki-buddy/kigo';
 import type {
   KiBuddyAuthSession,
   KiBuddyAuthUser,
@@ -27,6 +28,7 @@ export type AgentsCredentialStore = {
 };
 
 type AgentsAuthServiceDependencies = {
+  kigo?: KigoAccountService;
   agentsFetch: typeof fetch;
   bootstrapSecret: string;
   clearCoreSession: () => Promise<void>;
@@ -182,6 +184,16 @@ export class AgentsAuthService {
   /** Creates the service with explicit network, credential, and Core-session dependencies. */
   constructor(private readonly dependencies: AgentsAuthServiceDependencies) {}
 
+  /** Main-only access to optional KiGO grants. */
+  get kigo(): KigoAccountService | undefined {
+    return this.dependencies.kigo;
+  }
+
+  /** Returns the active Core projection without attempting a session restore. */
+  getCurrentCoreUserId(): string | null {
+    return this.sessionAbortController && this.session.status === 'authenticated' ? this.session.user.id : null;
+  }
+
   /** Returns the non-secret epoch that binds callers to the current authenticated session. */
   getSessionEpoch(): number {
     return this.sessionGeneration;
@@ -323,7 +335,7 @@ export class AgentsAuthService {
 
   /** Revokes the Core projection and removes all locally stored session credentials. */
   async logout(): Promise<KiBuddyAuthSession> {
-    const identity = await this.resolveExistingIdentity();
+    const identity = this.activeIdentity ?? (await this.resolveExistingIdentity());
     const credentialCleanupError = await this.deactivateIdentity(identity);
     if (credentialCleanupError) throw credentialCleanupError;
     return this.session;
@@ -394,6 +406,7 @@ export class AgentsAuthService {
     this.activeIdentity = { baseUrl: credential.baseUrl, userId: credential.userId };
     const session: AuthenticatedKiBuddySession = { status: 'authenticated', user: projection.user };
     this.session = session;
+    this.kigo?.activate(this.activeIdentity);
     this.restoreAttempted = true;
     this.startSessionValidation();
     this.dependencies.onSessionActivated?.(projection.user.id);
@@ -461,6 +474,7 @@ export class AgentsAuthService {
     this.sessionGeneration += 1;
     this.sessionAbortController?.abort();
     this.sessionAbortController = null;
+    const kigoCleanup = this.kigo?.deactivate();
     this.stopSessionValidation?.();
     this.stopSessionValidation = null;
     this.sessionValidationPendingGeneration = null;
@@ -485,6 +499,7 @@ export class AgentsAuthService {
     } catch (error) {
       cleanupError ??= error;
     }
+    await kigoCleanup;
     return cleanupError;
   }
 

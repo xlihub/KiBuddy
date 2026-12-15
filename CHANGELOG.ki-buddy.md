@@ -3,6 +3,23 @@
 本文件记录 Ki-Buddy 产品变化、AionUi 上游变化，以及每个版本固定的 Ki-Core/AionCore 来源。
 上游 AionUi 的原始变更记录继续保存在 [`CHANGELOG.md`](CHANGELOG.md)。
 
+## [0.1.10]
+
+### Ki-Buddy 定制变化
+
+- 在已配置 KiGO 的 Mac 上，可在「设置 → 账号」用企业邮箱验证码关联 KiGO 账号。原有 Agents 登录和会话归属保持不变。
+- 可在多个助手中手动选用获准的只读 API 和 MCP 工具。访问权限由 KiGO 按当前账号判定，退出、换号或解绑会停用原账号的授权。
+- 通用 Apple Silicon Mac 验证包不预装特定场景的助手、Skill 或工具配置。
+- 项目专属安装包不再接收通用客户端的更新。
+
+### AionUi 上游更新
+
+- 本版本未更新 AionUi，继续使用 [AionUi v2.1.61](https://github.com/iOfficeAI/AionUi/releases/tag/v2.1.61)，commit `1afdf95c187f24198ab502a3c86cb2ef40bc3c6f`。
+
+### Ki-Core 更新
+
+- 本版本未更新 Ki-Core，继续使用 [Ki-Core 0.1.5](https://github.com/xlihub/Ki-Core/releases/tag/ki-core-v0.1.5)，commit `d0fddf5ffcee9cacaebde05e2914beac27f93a2a`。对应 [AionCore v0.1.72](https://github.com/iOfficeAI/AionCore/releases/tag/v0.1.72)，commit `57a34cc1b1a3b17bcc023de06b9e6768fceac36f`。
+
 ## [0.1.9] - 2026-09-22
 
 ### Ki-Buddy 定制变化

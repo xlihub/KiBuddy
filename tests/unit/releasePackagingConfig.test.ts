@@ -45,6 +45,7 @@ describe('release packaging configuration', () => {
   it.each([
     ['pr-checks.yml', 'unit-tests'],
     ['pr-checks.yml', 'coverage-tests'],
+    ['_build-reusable.yml', 'code-quality'],
     ['build-and-release.yml', 'code-quality'],
   ])('checks out complete history before project distribution unit tests in %s / %s', (workflowName, jobName) => {
     const workflow = readProjectFile(`.github/workflows/${workflowName}`);

@@ -83,6 +83,7 @@ export const MAIN_PRODUCT_LIFECYCLE_REGISTRY = {
   agentsMcp: { featureId: 'tools' },
   channelsMigration: { featureId: 'channels' },
   desktopPet: { featureId: 'desktopPet' },
+  kigoTools: { featureId: 'tools' },
   scheduledTasks: { featureId: 'scheduledTasks' },
   webUi: { featureId: 'webUi' },
 } as const satisfies Readonly<Record<string, MainProductLifecycleDefinition>>;
@@ -253,6 +254,23 @@ export async function runProductBackendMigrations(
   if (isMainProductLifecycleEnabled(productExperience, 'channelsMigration')) {
     const { migrateLegacyChannelSettings } = await import('@/common/config/configMigration');
     await migrateLegacyChannelSettings(configFile);
+  }
+}
+
+/** Only an authenticated Ki-Buddy desktop can offer the optional local client bridge. */
+export async function startKigoToolsProductLifecycle(
+  productExperience: ProductExperience,
+  authService: AgentsAuthService,
+  getCoreBase: () => string,
+  onWillQuit: (listener: () => void) => void
+): Promise<void> {
+  if (!authService.kigo || !isMainProductLifecycleEnabled(productExperience, 'kigoTools')) return;
+  try {
+    const { startKigoTools } = await import('@process/services/ki-buddy/kigo/tools');
+    const stop = await startKigoTools(authService, getCoreBase);
+    if (stop) onWillQuit(stop);
+  } catch {
+    console.warn('[Ki-Buddy] Optional tool bridge unavailable');
   }
 }
 

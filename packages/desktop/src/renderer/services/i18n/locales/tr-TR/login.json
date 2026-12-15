@@ -32,6 +32,26 @@
     "form": {
       "required": "Bu alan zorunludur"
     },
+    "kigo": {
+      "title": "KiGO hesabı",
+      "unconfigured": "Onaylı KiGO yapılandırması bulunamadı. Yöneticinizden yüklemesini isteyin ve uygulamayı yeniden başlatın.",
+      "unlinked": "İsteğe bağlı. İzin verilen araçları kullanmak için iş e-postanızı doğrulayın.",
+      "linked": "Hesap bağlandı. Agents oturumunu kapatmak bu bağlantıyı da kaldırır.",
+      "expired": "KiGO oturumunuz sona erdi. İş e-postanızı yeniden doğrulayın.",
+      "paused": "KiGO oturumu doğrulanamadı. Araç erişimi duraklatıldı. Daha sonra tekrar deneyin.",
+      "storage": "Anahtar Zinciri’ne erişilemedi. İzinleri kontrol edip yeniden deneyin.",
+      "sent": "Kod gönderildi. E-postanızı kontrol edin.",
+      "reused": "Önceki kod hâlâ geçerli. Son e-postayı kontrol edin.",
+      "invalidCode": "Kod hatalı veya süresi dolmuş.",
+      "rejected": "İstek reddedildi. İş e-posta adresinizi kontrol edin veya daha sonra deneyin.",
+      "unavailable": "KiGO şu anda kullanılamıyor. Daha sonra tekrar deneyin.",
+      "logout": "Bu cihazın KiGO erişimi durduruldu ancak uzak oturum hâlâ açık olabilir. KiGO oturumlarınızı kontrol edin.",
+      "email": "İş e-postası",
+      "send": "Kod gönder",
+      "code": "6 haneli kod",
+      "verify": "Doğrula ve bağla",
+      "unlink": "Bağlantıyı kaldır"
+    },
     "account": {
       "title": "Hesap",
       "userId": "Kullanıcı kimliği",

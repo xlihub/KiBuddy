@@ -14,7 +14,7 @@ import { ADAPTER_BRIDGE_EVENT_KEY } from '../common/adapter/constant';
 import { KI_BUDDY_CORE_TRANSPORT_CHANNEL, KI_BUDDY_PRODUCT_BOOTSTRAP_CHANNEL } from '@/common/platform/ki-buddy';
 import type { KiBuddyProductBootstrap } from '@/common/types/platform/kiBuddyProduct';
 import { KI_BUDDY_AUTH_CHANNELS } from '@/common/platform/kiBuddyAuth';
-import type { KiBuddyAuthApi } from '@/common/types/platform/kiBuddyAuth';
+import type { KiBuddyAuthApi, KigoWarning } from '@/common/types/platform/kiBuddyAuth';
 
 const productBootstrap = ipcRenderer.sendSync(KI_BUDDY_PRODUCT_BOOTSTRAP_CHANNEL) as KiBuddyProductBootstrap;
 const productIntegrityOnly = productBootstrap.status === 'invalid';
@@ -26,6 +26,17 @@ const coreCsrfToken = kiBuddyAgentsIdentityReady
 const kiBuddyAuthCapability = kiBuddyAgentsIdentityReady
   ? {
       kiBuddyAuth: {
+        kigo: (request) => ipcRenderer.invoke(KI_BUDDY_AUTH_CHANNELS.kigo, request),
+        onKigoWarning: (listener) => {
+          const handler = (_event: Electron.IpcRendererEvent, warning: KigoWarning) => listener(warning);
+          ipcRenderer.on(KI_BUDDY_AUTH_CHANNELS.kigoWarning, handler);
+          return () => ipcRenderer.off(KI_BUDDY_AUTH_CHANNELS.kigoWarning, handler);
+        },
+        onKigoChange: (listener) => {
+          const handler = () => listener();
+          ipcRenderer.on(KI_BUDDY_AUTH_CHANNELS.kigoChange, handler);
+          return () => ipcRenderer.off(KI_BUDDY_AUTH_CHANNELS.kigoChange, handler);
+        },
         getSession: () => ipcRenderer.invoke(KI_BUDDY_AUTH_CHANNELS.getSession),
         login: (request: Parameters<KiBuddyAuthApi['login']>[0]) =>
           ipcRenderer.invoke(KI_BUDDY_AUTH_CHANNELS.login, request),

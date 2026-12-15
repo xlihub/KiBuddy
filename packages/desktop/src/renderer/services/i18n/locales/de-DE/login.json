@@ -32,6 +32,26 @@
     "form": {
       "required": "Dieses Feld ist erforderlich"
     },
+    "kigo": {
+      "title": "KiGO-Konto",
+      "unconfigured": "Keine genehmigte KiGO-Konfiguration gefunden. Bitten Sie die Administration um die Installation und starten Sie die App neu.",
+      "unlinked": "Optional. Bestätigen Sie Ihre geschäftliche E-Mail-Adresse, um die freigegebenen Tools zu nutzen.",
+      "linked": "Verknüpft. Beim Abmelden von Agents wird die Verknüpfung aufgehoben.",
+      "expired": "Die KiGO-Anmeldung ist abgelaufen. Bestätigen Sie Ihre geschäftliche E-Mail-Adresse erneut.",
+      "paused": "Die KiGO-Anmeldung konnte nicht geprüft werden. Der Toolzugriff ist pausiert. Versuchen Sie es später erneut.",
+      "storage": "Kein Zugriff auf den Schlüsselbund. Prüfen Sie die Berechtigungen und versuchen Sie es erneut.",
+      "sent": "Der Code wurde per E-Mail gesendet.",
+      "reused": "Der vorherige Code ist noch gültig. Prüfen Sie die letzte E-Mail.",
+      "invalidCode": "Der Code ist falsch oder abgelaufen.",
+      "rejected": "Anfrage abgelehnt. Prüfen Sie die geschäftliche E-Mail-Adresse oder versuchen Sie es später erneut.",
+      "unavailable": "KiGO ist derzeit nicht verfügbar. Versuchen Sie es später erneut.",
+      "logout": "Der lokale KiGO-Zugriff wurde beendet, die Sitzung auf dem Server ist eventuell noch aktiv. Prüfen Sie Ihre KiGO-Sitzungen.",
+      "email": "Geschäftliche E-Mail-Adresse",
+      "send": "Code senden",
+      "code": "6-stelliger Code",
+      "verify": "Bestätigen und verknüpfen",
+      "unlink": "Trennen"
+    },
     "account": {
       "title": "Konto",
       "userId": "Benutzer-ID",
